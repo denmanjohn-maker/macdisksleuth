@@ -1,6 +1,6 @@
 name: Pages
 
-# Publishes site/ to https://<owner>.github.io/macdisksleuth/.
+# Publishes site/ to https://macdisksleuth.pages.jdtechprojects.net/ (custom domain; https://<owner>.github.io/macdisksleuth/ redirects there).
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 on:
   push:
