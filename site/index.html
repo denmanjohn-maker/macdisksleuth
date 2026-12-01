@@ -3,93 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MacDiskSleuth</title>
-<meta name="description" content="The disk analyzer that tells you the truth on APFS: logical, physical, and freeable sizes for macOS.">
+<title>MacDiskSleuth: the disk analyzer that tells the truth on APFS</title>
+<meta name="description" content="MacDiskSleuth shows what is really on your Mac's disk and what deleting something will really free, with logical, physical and freeable sizes that account for APFS clones, hard links, sparse files and snapshots. Free and open source.">
+<meta name="theme-color" content="#0a1020">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="MacDiskSleuth">
+<link rel="preload" href="fonts/plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-sans-600.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:title" content="MacDiskSleuth: find out what deleting really frees">
+<meta property="og:description" content="The disk analyzer that tells you the truth on APFS. Logical, physical and freeable sizes for macOS.">
+<meta property="og:url" content="https://denmanjohn-maker.github.io/macdisksleuth/">
 <meta property="og:image" content="https://denmanjohn-maker.github.io/macdisksleuth/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:description" content="The disk analyzer that tells you the truth on APFS.">
-<style>
-:root{--bg:#fff;--fg:#1d1d1f;--muted:#6e6e73;--card:#f5f5f7;--line:#d2d2d7;--accent:#0a64d6;--accent-fg:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f5f5f7;--muted:#a1a1a6;--card:#1c1c1f;--line:#38383c;--accent:#4c9aff;--accent-fg:#06121f}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:860px;margin:0 auto;padding:0 16px 64px}
-header{padding:48px 0 32px}
-.logo{display:block;margin:0 0 8px -12px}
-h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.1;margin:0 0 12px}
-h2{font-size:1.5rem;margin:48px 0 12px}
-.lede{font-size:1.2rem;color:var(--muted);margin:0 0 24px;max-width:36em}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-a.btn{display:inline-block;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--fg)}
-a.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.lenses{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.card{background:var(--card);border-radius:14px;padding:16px 18px}
-.card h3{margin:0 0 4px;font-size:1.05rem}
-.card p{margin:0;color:var(--muted);font-size:.95rem}
-.example{background:var(--card);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;margin:16px 0}
-ul{padding-left:1.2em}
-pre{background:var(--card);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.88rem;line-height:1.5}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-footer{margin-top:56px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:16px}
-a{color:var(--accent)}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<header>
-  <img class="logo" src="logo.svg" alt="" width="120" height="120">
-  <h1>MacDiskSleuth</h1>
-  <p class="lede">The disk analyzer that tells you the truth on APFS. It reports what is really on disk, and what deleting something will really free.</p>
-  <div class="btns">
-    <a class="btn primary" href="https://github.com/denmanjohn-maker/macdisksleuth/releases/latest">Download</a>
-    <a class="btn" href="https://github.com/denmanjohn-maker/macdisksleuth">Source on GitHub</a>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="34" height="34">MacDiskSleuth</a>
+    <nav aria-label="Primary">
+      <a class="hide-s" href="#lenses">How it counts</a>
+      <a class="hide-s" href="#delete">Top 5</a>
+      <a class="hide-s" href="#cli">CLI</a>
+      <a class="nav-cta" href="https://github.com/denmanjohn-maker/macdisksleuth/releases/latest">Download</a>
+    </nav>
   </div>
 </header>
 
-<h2>Why another disk analyzer?</h2>
-<p>Popular disk-usage tools were designed for a filesystem Apple stopped shipping years ago. On modern macOS, copy-on-write clones get double-counted, hard links inflate totals, sparse and compressed files report sizes they don't occupy, and Time Machine local snapshots quietly hold on to space you thought you freed. The numbers don't match Finder, and deletions don't give you your disk back.</p>
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Disk analyzer for macOS · APFS-aware</p>
+      <h1>Find out what deleting <span class="hl">really frees.</span></h1>
+      <p class="lede">Most disk tools count APFS clones twice, trust sparse files and ignore snapshots, so their numbers don't match Finder and deleting doesn't give your space back. MacDiskSleuth shows what is really on disk.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/denmanjohn-maker/macdisksleuth/releases/latest">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Mac</a>
+        <a class="btn" href="https://github.com/denmanjohn-maker/macdisksleuth">View on GitHub</a>
+      </div>
+      <p class="note">Free and open source · macOS 13+ · Apple silicon and Intel · Signed and notarized</p>
+    </div>
 
-<h2>Three honest size lenses</h2>
-<div class="lenses">
-  <div class="card"><h3>Logical</h3><p>What the files claim to be. What most tools show.</p></div>
-  <div class="card"><h3>Physical</h3><p>What the disk actually holds. Clones, hard links, sparse ranges and compression are counted once.</p></div>
-  <div class="card"><h3>Freeable</h3><p>What deleting this would give back right now.</p></div>
-</div>
-<div class="example">An 8 GB video that is a clone of another file shows <strong>8 GB logical, about 0 freeable</strong>, because deleting it frees almost nothing. MacDiskSleuth tells you that before you empty the Trash and wonder where your space went.</div>
+    <figure class="demo" aria-labelledby="demo-cap">
+      <div class="win">
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="path">~/</span>
+          <fieldset class="lens">
+            <legend class="sr">Size lens</legend>
+            <input type="radio" name="lens" id="l-log" checked><label for="l-log">Logical</label>
+            <input type="radio" name="lens" id="l-phy"><label for="l-phy">Physical</label>
+            <input type="radio" name="lens" id="l-fre"><label for="l-fre">Freeable</label>
+          </fieldset>
+        </div>
+        <div class="win-body">
+          <div class="burst" aria-hidden="true"><svg viewBox="0 0 300 300" width="300" height="300">
+<circle cx="150" cy="150" r="40" class="core"/>
+<path d="M151.2 64.0A86 86 0 0 1 206.2 215.1L178.8 183.3A44 44 0 0 0 150.6 106.0Z" fill="#2dd4bf" opacity="1"/>
+<path d="M204.4 216.6A86 86 0 0 1 84.9 206.2L116.7 178.8A44 44 0 0 0 177.8 184.1Z" fill="#3b82f6" opacity="1"/>
+<path d="M83.4 204.4A86 86 0 0 1 66.6 128.9L107.3 139.2A44 44 0 0 0 115.9 177.8Z" fill="#8b5cf6" opacity="1"/>
+<path d="M67.2 126.6A86 86 0 0 1 106.0 76.1L127.5 112.2A44 44 0 0 0 107.7 138.0Z" fill="#f59e0b" opacity="1"/>
+<path d="M108.0 74.9A86 86 0 0 1 133.9 65.5L141.8 106.8A44 44 0 0 0 128.5 111.6Z" fill="#fb7185" opacity="1"/>
+<path d="M136.3 65.1A86 86 0 0 1 148.8 64.0L149.4 106.0A44 44 0 0 0 143.0 106.6Z" fill="#64748b" opacity="1"/>
+<path d="M151.7 26.0A124 124 0 0 1 216.7 45.4L198.4 74.1A90 90 0 0 0 151.3 60.0Z" fill="#2dd4bf" opacity="0.75"/>
+<path d="M152.0 4.0A146 146 0 0 1 182.2 7.6L178.2 25.2A128 128 0 0 0 151.8 22.0Z" fill="#2dd4bf" opacity="0.45"/>
+<path d="M219.5 47.3A124 124 0 0 1 246.4 72.0L219.9 93.4A90 90 0 0 0 200.5 75.5Z" fill="#2dd4bf" opacity="0.75"/>
+<path d="M248.5 74.7A124 124 0 0 1 270.0 118.7L237.1 127.3A90 90 0 0 0 221.5 95.3Z" fill="#2dd4bf" opacity="0.75"/>
+<path d="M266.0 61.3A146 146 0 0 1 280.8 85.1L264.7 93.1A128 128 0 0 0 251.7 72.2Z" fill="#2dd4bf" opacity="0.45"/>
+<path d="M270.8 122.1A124 124 0 0 1 273.3 136.5L239.5 140.2A90 90 0 0 0 237.7 129.7Z" fill="#2dd4bf" opacity="0.75"/>
+<path d="M273.6 139.9A124 124 0 0 1 273.8 143.1L239.9 145.0A90 90 0 0 0 239.7 142.7Z" fill="#2dd4bf" opacity="0.75"/>
+<path d="M274.0 146.5A124 124 0 0 1 231.0 243.9L208.8 218.1A90 90 0 0 0 240.0 147.5Z" fill="#2dd4bf" opacity="0.75"/>
+<path d="M295.9 145.9A146 146 0 0 1 262.4 243.2L248.5 231.7A128 128 0 0 0 278.0 146.4Z" fill="#2dd4bf" opacity="0.45"/>
+<path d="M228.4 246.1A124 124 0 0 1 206.8 260.2L191.2 230.0A90 90 0 0 0 206.9 219.7Z" fill="#3b82f6" opacity="0.75"/>
+<path d="M242.3 263.1A146 146 0 0 1 221.9 277.1L213.0 261.4A128 128 0 0 0 230.9 249.2Z" fill="#3b82f6" opacity="0.45"/>
+<path d="M203.7 261.8A124 124 0 0 1 145.5 273.9L146.7 239.9A90 90 0 0 0 189.0 231.1Z" fill="#3b82f6" opacity="0.75"/>
+<path d="M213.2 281.6A146 146 0 0 1 161.8 295.5L160.4 277.6A128 128 0 0 0 205.4 265.4Z" fill="#3b82f6" opacity="0.45"/>
+<path d="M142.1 273.7A124 124 0 0 1 114.3 268.8L124.1 236.2A90 90 0 0 0 144.2 239.8Z" fill="#3b82f6" opacity="0.75"/>
+<path d="M140.7 295.7A146 146 0 0 1 128.7 294.4L131.3 276.6A128 128 0 0 0 141.8 277.7Z" fill="#3b82f6" opacity="0.45"/>
+<path d="M111.0 267.7A124 124 0 0 1 56.1 231.0L81.9 208.8A90 90 0 0 0 121.7 235.4Z" fill="#3b82f6" opacity="0.75"/>
+<path d="M53.9 228.4A124 124 0 0 1 27.3 167.9L60.9 163.0A90 90 0 0 0 80.3 206.9Z" fill="#8b5cf6" opacity="0.75"/>
+<path d="M36.9 242.3A146 146 0 0 1 20.3 216.9L36.2 208.7A128 128 0 0 0 50.8 230.9Z" fill="#8b5cf6" opacity="0.45"/>
+<path d="M26.8 164.4A124 124 0 0 1 29.8 119.6L62.7 127.9A90 90 0 0 0 60.6 160.5Z" fill="#8b5cf6" opacity="0.75"/>
+<path d="M30.7 116.2A124 124 0 0 1 49.0 78.0L76.7 97.8A90 90 0 0 0 63.4 125.5Z" fill="#f59e0b" opacity="0.75"/>
+<path d="M51.1 75.2A124 124 0 0 1 86.5 43.5L103.9 72.7A90 90 0 0 0 78.2 95.7Z" fill="#f59e0b" opacity="0.75"/>
+<path d="M89.5 41.8A124 124 0 0 1 126.8 28.2L133.1 61.6A90 90 0 0 0 106.1 71.4Z" fill="#fb7185" opacity="0.75"/>
+<path d="M130.2 27.6A124 124 0 0 1 148.3 26.0L148.7 60.0A90 90 0 0 0 135.6 61.2Z" fill="#64748b" opacity="0.75"/>
+<text x="150" y="146" text-anchor="middle" class="t1">412 GB</text><text x="150" y="164" text-anchor="middle" class="t2">physical</text></svg></div>
+          <ul class="rows">
+            <li style="--log:100%;--phy:28.6%;--fre:28.6%"><span class="name">Docker.raw</span><span class="tag">sparse</span><span class="track"><span class="fill c1"></span></span><span class="n"><b class="v-log">64.0 GB</b><b class="v-phy">18.3 GB</b><b class="v-fre">18.3 GB</b></span></li>
+            <li style="--log:22.2%;--phy:18.4%;--fre:18.4%"><span class="name">DerivedData</span><span class="tag">cache</span><span class="track"><span class="fill c2"></span></span><span class="n"><b class="v-log">14.2 GB</b><b class="v-phy">11.8 GB</b><b class="v-fre">11.8 GB</b></span></li>
+            <li style="--log:12.5%;--phy:12.5%;--fre:0.4%"><span class="name">render-final.mov</span><span class="tag">clone</span><span class="track"><span class="fill c3"></span></span><span class="n"><b class="v-log">8.0 GB</b><b class="v-phy">8.0 GB</b><b class="v-fre">0 KB</b></span></li>
+            <li style="--log:10%;--phy:10%;--fre:10%"><span class="name">Old installers</span><span class="tag">downloads</span><span class="track"><span class="fill c4"></span></span><span class="n"><b class="v-log">6.4 GB</b><b class="v-phy">6.4 GB</b><b class="v-fre">6.4 GB</b></span></li>
+            <li style="--log:6.1%;--phy:4.8%;--fre:2.1%"><span class="name">node_modules</span><span class="tag">hard links</span><span class="track"><span class="fill c5"></span></span><span class="n"><b class="v-log">3.9 GB</b><b class="v-phy">3.1 GB</b><b class="v-fre">1.3 GB</b></span></li>
+          </ul>
+        </div>
+      </div>
+      <figcaption id="demo-cap">Illustration with example numbers. Switch the lens to see how the sizes change.</figcaption>
+    </figure>
+  </div>
+</section>
 
-<h2>What's in the box</h2>
-<ul>
-  <li><strong>Top 5 things to delete</strong>: every scan ends with a ranked, explained list of what to delete first — regenerable caches, build artifacts, old downloads, container images, duplicates — by what deleting <em>really</em> frees, with a notification when the scan finishes.</li>
-  <li><strong>MacDiskSleuth.app</strong>: a native SwiftUI app with an interactive sunburst, a size-lens toggle, and delete-to-Trash that shows true freeable bytes.</li>
-  <li><strong>macdisksleuth</strong>: a fast CLI with <code>scan</code>, <code>top</code>, <code>recommend</code>, <code>info</code>, <code>overview</code> and <code>snapshots</code>.</li>
-  <li><strong>Finder Quick Action</strong>: <em>Analyze with MacDiskSleuth</em> on any folder or volume.</li>
-  <li><strong>MacDiskSleuthKit</strong>: the shared engine, usable as a Swift package.</li>
-</ul>
-<p>It is built on <code>getattrlistbulk</code> with APFS extended attributes, the fast path, with per-file clone, sparse and dataless awareness. It opens no files, so iCloud placeholders are never downloaded.</p>
+<section id="lenses" class="wrap">
+  <p class="eyebrow">How it counts</p>
+  <h2>Three honest sizes for every file and folder.</h2>
+  <div class="lenses">
+    <div class="lens-card"><span class="k">Logical</span><p>What the files claim to be. This is what most tools show.</p></div>
+    <div class="lens-card"><span class="k">Physical</span><p>What the disk actually holds. Clones, hard links, sparse ranges and compression are counted once.</p></div>
+    <div class="lens-card accent"><span class="k">Freeable</span><p>What deleting it would give back right now.</p></div>
+  </div>
+  <div class="callout">
+    <p class="mono">render-final.mov</p>
+    <p>An 8 GB video that's a clone of another file shows <strong>8 GB logical, about 0 freeable</strong>, because deleting it frees almost nothing. MacDiskSleuth tells you that <em>before</em> you empty the Trash and wonder where your space went.</p>
+  </div>
+  <ul class="gotchas">
+    <li><b>Clones</b><span>Copy-on-write copies share blocks. Other tools count them twice.</span></li>
+    <li><b>Hard links</b><span>One file, many paths. Counted once here.</span></li>
+    <li><b>Sparse &amp; compressed</b><span>Disk images that claim 64 GB but hold 18.</span></li>
+    <li><b>Snapshots</b><span>Time Machine local snapshots that quietly keep "deleted" files.</span></li>
+  </ul>
+</section>
 
-<h2>Quick tour</h2>
-<pre><code>macdisksleuth info ~/Movies/render.mov   # 3 sizes, clone family, "deleting frees X"
-macdisksleuth scan ~ --top 15            # biggest items, honest sizes
-macdisksleuth overview                   # capacity, purgeable space, snapshots
-macdisksleuth snapshots                  # what Time Machine is still holding
-macdisksleuth top ~ --only clone --sort freeable,logical</code></pre>
-<p>Grant your terminal Full Disk Access for complete results. MacDiskSleuth records every folder it couldn't read and says so, rather than silently under-counting.</p>
+<section id="delete" class="wrap split">
+  <div>
+    <p class="eyebrow">Top 5 things to delete</p>
+    <h2>Every scan ends with a to-do list.</h2>
+    <p class="sub">A ranked, explained list of what to delete first: regenerable caches, build artifacts, old downloads, container images and duplicates. It's ranked by what deleting <em>really</em> frees, and you get a notification when the scan finishes. Checked items go to the Trash, so you can put them back.</p>
+  </div>
+  <ol class="top5" aria-label="Example recommendations">
+    <li><span class="r">1</span><div><b>Docker disk image</b><small>Container images you can pull again</small></div><span class="f">18.3 GB</span></li>
+    <li><span class="r">2</span><div><b>Xcode DerivedData</b><small>Build artifacts, rebuilt on demand</small></div><span class="f">11.8 GB</span></li>
+    <li><span class="r">3</span><div><b>Old installers in Downloads</b><small>Untouched for over a year</small></div><span class="f">6.4 GB</span></li>
+    <li><span class="r">4</span><div><b>Homebrew cache</b><small>Downloaded bottles</small></div><span class="f">2.2 GB</span></li>
+    <li><span class="r">5</span><div><b>Duplicate photos export</b><small>Same bytes as your library</small></div><span class="f">1.9 GB</span></li>
+  </ol>
+</section>
 
-<h2>Install</h2>
-<p>Requires macOS 13 (Ventura) or later, on Apple Silicon or Intel. Download the app zip or the command-line tarball from the <a href="https://github.com/denmanjohn-maker/macdisksleuth/releases/latest">latest release</a>, or build from source:</p>
-<pre><code>git clone https://github.com/denmanjohn-maker/macdisksleuth.git
+<section id="box" class="wrap">
+  <p class="eyebrow">What's in the box</p>
+  <h2>One engine, four ways to use it.</h2>
+  <div class="tiles">
+    <div class="tile"><h3>MacDiskSleuth.app</h3><p>A native SwiftUI app with an interactive sunburst, a size-lens toggle, and delete-to-Trash that shows true freeable bytes.</p></div>
+    <div class="tile"><h3><code>macdisksleuth</code> CLI</h3><p>A fast command-line tool: <code>scan</code>, <code>top</code>, <code>recommend</code>, <code>info</code>, <code>overview</code> and <code>snapshots</code>.</p></div>
+    <div class="tile"><h3>Finder Quick Action</h3><p><em>Analyze with MacDiskSleuth</em> on any folder or volume, right from Finder.</p></div>
+    <div class="tile"><h3>MacDiskSleuthKit</h3><p>The shared engine as a Swift package, for your own tools.</p></div>
+  </div>
+  <p class="fineprint">Built on <code>getattrlistbulk</code> with APFS extended attributes, with per-file clone, sparse and dataless awareness. It opens no files, so iCloud placeholders are never downloaded. <a href="https://github.com/denmanjohn-maker/macdisksleuth/blob/main/docs/truth-engine.md">How the accounting works</a></p>
+</section>
+
+<section id="cli" class="wrap">
+  <p class="eyebrow">Quick tour</p>
+  <h2>At home in the Terminal, too.</h2>
+  <div class="term">
+    <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span>zsh</div>
+<pre tabindex="0" aria-label="Example commands"><code><span class="p">$</span> macdisksleuth info ~/Movies/render.mov   <span class="c"># 3 sizes, clone family, "deleting frees X"</span>
+<span class="p">$</span> macdisksleuth scan ~ --top 15            <span class="c"># biggest items, honest sizes</span>
+<span class="p">$</span> macdisksleuth overview                   <span class="c"># capacity, purgeable space, snapshots</span>
+<span class="p">$</span> macdisksleuth snapshots                  <span class="c"># what Time Machine is still holding</span>
+<span class="p">$</span> macdisksleuth top ~ --only clone --sort freeable,logical</code></pre>
+  </div>
+  <p class="fineprint">Grant your terminal Full Disk Access for complete results. MacDiskSleuth records every folder it couldn't read and says so, rather than silently under-counting.</p>
+</section>
+
+<section id="install" class="wrap">
+  <p class="eyebrow">Install</p>
+  <h2>Download, open, scan.</h2>
+  <ol class="steps">
+    <li><b>Download</b>Get the app zip (or the command-line tarball) from the <a href="https://github.com/denmanjohn-maker/macdisksleuth/releases/latest">latest release</a>.</li>
+    <li><b>Move to Applications</b>Unzip and drag MacDiskSleuth into Applications. It needs macOS 13 or later, on Apple silicon or Intel.</li>
+    <li><b>Scan a folder</b>Pick your home folder or a volume. The Top 5 list appears when the scan finishes.</li>
+  </ol>
+  <details>
+    <summary>Build from source</summary>
+<pre tabindex="0" aria-label="Build commands"><code>git clone https://github.com/denmanjohn-maker/macdisksleuth.git
 cd macdisksleuth
 swift build -c release
 .build/release/macdisksleuth --help</code></pre>
-<p>Release builds are signed with a Developer ID certificate and notarized by Apple, so the app opens without a Gatekeeper warning. If a release is marked as not notarized, open System Settings → Privacy &amp; Security and click <strong>Open Anyway</strong>, or clear the quarantine flag from Terminal: <code>xattr -dr com.apple.quarantine MacDiskSleuth.app</code>.</p>
+  </details>
+  <details>
+    <summary>macOS says the app can't be opened</summary>
+    <p>Release builds are signed with a Developer ID certificate and notarized by Apple, so they open without a Gatekeeper warning. If a release is marked as not notarized, open System Settings → Privacy &amp; Security and click <strong>Open Anyway</strong>, or clear the quarantine flag from Terminal: <code>xattr -dr com.apple.quarantine MacDiskSleuth.app</code>.</p>
+  </details>
+</section>
+</main>
 
 <footer>
-  MIT licensed. <a href="https://github.com/denmanjohn-maker/macdisksleuth/blob/main/docs/truth-engine.md">How the accounting works</a>
+  <div class="wrap">
+    <div class="foot-main">
+      <a class="brand" href="./"><img src="logo.svg" alt="" width="28" height="28">MacDiskSleuth</a>
+      <span>MIT licensed · <a href="https://github.com/denmanjohn-maker/macdisksleuth">GitHub</a> · <a href="https://github.com/denmanjohn-maker/macdisksleuth/releases">Releases</a> · <a href="https://github.com/denmanjohn-maker/macdisksleuth/issues">Report a problem</a></span>
+    </div>
+    <p class="more">More apps from the same developer: <a href="https://denmanjohn-maker.github.io/glimpse/">Glimpse</a> · <a href="https://denmanjohn-maker.github.io/hypericon/">HyperIcon</a> · <a href="https://denmanjohn-maker.github.io/pickleball-screensaver/">Pickleball Screensaver</a> · <a href="https://denmanjohn-maker.github.io/pickleball-training-genie-ios/">Pickleball Genie</a></p>
+  </div>
 </footer>
-</main>
 </body>
 </html>
